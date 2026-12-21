@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Notes Management Application</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <header>
+            <h1>Notes Management</h1>
+            <p>Organize your thoughts and ideas in one place.</p>
+        </header>
+
+        <section class="note-form">
+
+            <h2>Create a New Note</h2>
+
+            <input type="text" id="noteTitle" placeholder="Enter note title">
+
+            <textarea id="noteContent" placeholder="Write your note here..." rows="5"></textarea>
+
+            <button id="addNoteBtn">Add Note</button>
+
+        </section>
+
+        <section class="notes-section">
+
+            <h2>My Notes</h2>
+
+            <p id="emptyMessage">
+                No notes available. Add your first note!
+            </p>
+
+            <div id="notesContainer"></div>
+
+        </section>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>
