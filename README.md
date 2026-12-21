@@ -1,7 +1,5 @@
 # Notes-Management-System
 
-# Notes-Management-System
-
 
 ## Project Description
 
