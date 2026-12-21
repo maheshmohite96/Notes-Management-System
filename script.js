@@ -75,3 +75,35 @@ function addNote() {
 
     noteTitle.focus();
 }
+// Member 4 - Delete Note Function
+
+function deleteNote(noteId) {
+
+    // Find the note using its unique ID
+    const noteCard = document.querySelector(
+        `.note-card[data-id="${noteId}"]`
+    );
+
+    // Remove the selected note
+    if (noteCard) {
+        noteCard.remove();
+    }
+
+    // Update empty message
+    updateEmptyMessage();
+}
+
+
+// Function to display empty message
+function updateEmptyMessage() {
+
+    if (notesContainer.children.length === 0) {
+
+        emptyMessage.style.display = "block";
+
+    } else {
+
+        emptyMessage.style.display = "none";
+
+    }
+}
