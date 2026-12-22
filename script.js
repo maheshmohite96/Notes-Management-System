@@ -1,39 +1,32 @@
-// Get HTML elements
-
+const noteForm = document.getElementById("noteForm");
 const noteTitle = document.getElementById("noteTitle");
 const noteContent = document.getElementById("noteContent");
-const addNoteBtn = document.getElementById("addNoteBtn");
+const errorMessage = document.getElementById("errorMessage");
 const notesContainer = document.getElementById("notesContainer");
 const emptyMessage = document.getElementById("emptyMessage");
 
+const STORAGE_KEY = "notes_app_data";
 
-// Member 3 - Add Note Function
-
-function addNote() {
-
-    const title = noteTitle.value.trim();
-    const content = noteContent.value.trim();
-
-    // Validate note title
-
-    if (title === "") {
-        alert("Please enter a note title!");
-        noteTitle.focus();
-        return;
+function loadNotes() {
+    try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    } catch {
+        return [];
     }
+}
 
-    // Create unique note ID
+function saveNotes(notes) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+}
 
-    const note = {
-        id: Date.now(),
-        title: title,
-        content: content
-    };
+function generateId() {
+    return typeof crypto !== "undefined" && crypto.randomUUID
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+}
 
-    // Create note card
-
+function createNoteElement(note) {
     const noteCard = document.createElement("div");
-
     noteCard.className = "note-card";
     noteCard.dataset.id = note.id;
 
@@ -41,69 +34,68 @@ function addNote() {
     heading.textContent = note.title;
 
     const description = document.createElement("p");
-    description.textContent = note.content;
-
-    // Create Delete button
+    description.textContent = note.content || "No content";
 
     const deleteBtn = document.createElement("button");
-
+    deleteBtn.type = "button";
     deleteBtn.textContent = "Delete";
     deleteBtn.className = "delete-btn";
+    deleteBtn.setAttribute("aria-label", `Delete note: ${note.title}`);
+    deleteBtn.addEventListener("click", () => deleteNote(note.id));
 
-    deleteBtn.addEventListener("click", function () {
-        deleteNote(note.id);
+    noteCard.append(heading, description, deleteBtn);
+    return noteCard;
+}
+
+function updateEmptyMessage() {
+    emptyMessage.style.display = notesContainer.children.length === 0 ? "block" : "none";
+}
+
+function renderNotes() {
+    const notes = loadNotes();
+    notesContainer.innerHTML = "";
+    notes.forEach((note) => {
+        notesContainer.appendChild(createNoteElement(note));
     });
+    updateEmptyMessage();
+}
 
-    // Add elements to note card
+function addNote(event) {
+    event.preventDefault();
 
-    noteCard.appendChild(heading);
-    noteCard.appendChild(description);
-    noteCard.appendChild(deleteBtn);
+    const title = noteTitle.value.trim();
+    const content = noteContent.value.trim();
 
-    // Display note
+    if (title === "") {
+        errorMessage.textContent = "Please enter a note title.";
+        noteTitle.focus();
+        return;
+    }
 
-    notesContainer.appendChild(noteCard);
+    errorMessage.textContent = "";
 
-    // Hide empty message
+    const notes = loadNotes();
+    const newNote = { id: generateId(), title, content };
+    notes.push(newNote);
+    saveNotes(notes);
 
+    notesContainer.appendChild(createNoteElement(newNote));
     updateEmptyMessage();
 
-    // Clear input fields
-
-    noteTitle.value = "";
-    noteContent.value = "";
-
+    noteForm.reset();
     noteTitle.focus();
 }
-// Member 4 - Delete Note Function
 
 function deleteNote(noteId) {
+    const notes = loadNotes().filter((note) => note.id !== noteId);
+    saveNotes(notes);
 
-    // Find the note using its unique ID
-    const noteCard = document.querySelector(
-        `.note-card[data-id="${noteId}"]`
-    );
-
-    // Remove the selected note
+    const noteCard = document.querySelector(`.note-card[data-id="${CSS.escape(noteId)}"]`);
     if (noteCard) {
         noteCard.remove();
     }
-
-    // Update empty message
     updateEmptyMessage();
 }
 
-
-// Function to display empty message
-function updateEmptyMessage() {
-
-    if (notesContainer.children.length === 0) {
-
-        emptyMessage.style.display = "block";
-
-    } else {
-
-        emptyMessage.style.display = "none";
-
-    }
-}
+noteForm.addEventListener("submit", addNote);
+renderNotes();
